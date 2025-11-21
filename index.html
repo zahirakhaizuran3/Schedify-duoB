@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Pelajaran</title>
+  <style>
+    /* Variabel Warna Old Money Modern */
+    :root {
+      --color-navy: #0A1931; /* Navy Tua */
+      --color-forest-green: #0C4B33; /* Forest Green (Aksen Utama) */
+      --color-ivory: #F8F7F3; /* Ivory (Latar Belakang) */
+      --color-cream: #EAE6D6; /* Cream (Elemen Sekunder) */
+      --color-soft-gold: #B8860B; /* Soft Gold (Aksen Highlight) */
+      --color-text-dark: #333333;
+      --color-text-light: #ffffff;
+      --shadow-subtle: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --border-radius: 8px;
+    }
+
+    /* Reset dan Basic Styling */
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Georgia', serif; /* Font klasik/serif untuk kesan old money */
+      background: var(--color-ivory);
+      color: var(--color-text-dark);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    /* Header (Aksen Navy dan Gold) */
+    .header {
+      background: var(--color-navy);
+      color: var(--color-text-light);
+      padding: 40px;
+      border-radius: var(--border-radius);
+      margin-top: 50px;
+      margin-bottom: 35px;
+      text-align: center;
+      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+      border-left: 5px solid var(--color-soft-gold); /* Aksen Mewah */
+    }
+
+    .header h1 {
+      margin: 0 0 10px 0;
+      font-size: 36px;
+      font-family: 'Playfair Display', serif; /* Font yang lebih berkelas */
+      letter-spacing: 1.5px;
+      color: var(--color-soft-gold);
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 18px;
+      opacity: 0.8;
+      font-style: italic;
+    }
+
+    /* Kontrol dan Form (Cream/Ivory dengan Shadow) */
+    .controls {
+      background: var(--color-cream);
+      padding: 30px;
+      border-radius: var(--border-radius);
+      margin-bottom: 25px;
+      box-shadow: var(--shadow-subtle);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+    
+    .controls h3 {
+        color: var(--color-forest-green);
+        margin-bottom: 20px;
+        font-size: 20px;
+        border-bottom: 2px solid var(--color-soft-gold);
+        padding-bottom: 10px;
+        letter-spacing: 0.5px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      color: var(--color-navy);
+      font-size: 15px;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 1px solid var(--color-navy); /* Border Navy Tipis */
+      border-radius: 4px;
+      font-size: 15px;
+      background-color: var(--color-ivory);
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--color-soft-gold);
+      box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.2); /* Soft Gold Glow */
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    /* Tombol */
+    .btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-primary {
+      background: var(--color-forest-green);
+      color: var(--color-text-light);
+      box-shadow: 0 4px var(--color-soft-gold); /* Shadow Gold untuk kesan 3D mewah */
+    }
+
+    .btn-primary:hover {
+      background: #093a28; /* Forest Green sedikit lebih gelap */
+      box-shadow: 0 2px var(--color-soft-gold);
+      transform: translateY(2px);
+    }
+
+    .btn-primary:disabled {
+      background: #a9a9a9;
+      box-shadow: none;
+      transform: none;
+      cursor: not-allowed;
+    }
+
+    /* Tabel Jadwal */
+    .table-wrapper {
+      background: var(--color-cream);
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-subtle);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--color-navy);
+      color: var(--color-text-light);
+    }
+
+    th {
+      padding: 18px 15px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--color-ivory); /* Garis pemisah lembut */
+      transition: background-color 0.3s;
+    }
+
+    tbody tr:nth-child(even) {
+      background: var(--color-ivory); /* Stripe lembut */
+    }
+
+    tbody tr:hover {
+      background: rgba(184, 134, 11, 0.1); /* Hover Soft Gold */
+    }
+
+    td {
+      padding: 15px;
+      font-size: 14px;
+      color: var(--color-text-dark);
+      vertical-align: middle;
+    }
+
+    td strong {
+        font-weight: 700;
+        color: var(--color-forest-green);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .btn-delete {
+      background: #B91C1C; /* Merah untuk Delete */
+      color: white;
+      box-shadow: 0 2px #991b1b;
+    }
+
+    .btn-delete:hover {
+      background: #991b1b;
+      transform: translateY(1px);
+      box-shadow: 0 1px #991b1b;
+    }
+    
+    .btn-delete:disabled {
+        background: #a9a9a9;
+        box-shadow: none;
+        transform: none;
+        cursor: not-allowed;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--color-navy);
+      font-style: italic;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    /* Pesan Status */
+    .limit-warning {
+      background: #fffbe6;
+      border: 2px solid var(--color-soft-gold);
+      color: #78350f;
+      padding: 15px;
+      border-radius: var(--border-radius);
+      margin-bottom: 20px;
+      font-size: 15px;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .success-message {
+      background: #e0f2f1;
+      border: 2px solid var(--color-forest-green);
+      color: #0d9488;
+      padding: 15px;
+      border-radius: var(--border-radius);
+      margin-bottom: 20px;
+      font-size: 15px;
+      text-align: center;
+      font-weight: 600;
+      display: none;
+    }
+    
+    /* Media Queries untuk Responsif */
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      
+      .header h1 {
+        font-size: 28px;
+      }
+      
+      .header p {
+        font-size: 16px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .table-wrapper {
+        overflow-x: auto;
+      }
+      
+      table {
+        min-width: 650px; /* Memastikan tabel tetap terbaca */
+      }
+      
+      th, td {
+          padding: 12px 10px;
+      }
+      
+      .btn-primary {
+          width: 100%;
+      }
+    }
+    
+    @media (max-width: 480px) {
+        .header {
+            padding: 25px;
+        }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+ </head>
+ <body>
+  <div class="container">
+    <header class="w-full h-[510px] bg-cover bg-center flex items-center justify-center text-center"
+        style="background-image: url('Schedify.png');">
+    </header>
+    <div class="header">
+    <h1>🏛️ Jadwal Pelajaran </h1>
+    <p>Ketepatan Waktu &amp; Keunggulan Akademik - Tahun Ajaran 2024/2025</p>
+   </div> 
+   <div id="success-message" class="success-message">
+    ✅ Jadwal berhasil ditambahkan dengan elegan!
+   </div>
+   <div id="limit-warning" class="limit-warning" style="display: none;">
+    ⚠️ Batas maksimal 999 jadwal telah tercapai. Harap perbarui arsip Anda.
+   </div>
+   <div class="controls">
+    <h3>📝 Entri Jadwal Baru</h3>
+    <form id="jadwal-form">
+     <div class="form-row">
+      <div class="form-group"><label for="hari">Hari</label> <select id="hari" required> <option value="">Pilih Hari</option> <option value="Senin">Senin</option> <option value="Selasa">Selasa</option> <option value="Rabu">Rabu</option> <option value="Kamis">Kamis</option> <option value="Jumat">Jumat</option> <option value="Sabtu">Sabtu</option> </select>
+      </div>
+      <div class="form-group"><label for="waktu">Waktu</label> <input type="text" id="waktu" placeholder="Contoh: 08:00 - 09:30" required>
+      </div>
+     </div>
+     <div class="form-row">
+      <div class="form-group"><label for="mata-pelajaran">Mata Pelajaran</label> <input type="text" id="mata-pelajaran" placeholder="Contoh:Matematika" required>
+      </div>
+      <div class="form-group"><label for="ruangan">Ruangan</label> <input type="text" id="ruangan" placeholder="Contoh: Ruang 2" required>
+      </div>
+      <div class="form-group"><label for="dosen">Pengajar</label> <input type="text" id="dosen" placeholder="Contoh: Pak Bambang" required>
+      </div>
+     </div><button type="submit" class="btn btn-primary" id="submit-btn">Tambah Jadwal</button>
+    </form>
+   </div>
+   <div class="table-wrapper">
+    <table>
+     <thead>
+      <tr>
+       <th>Hari</th>
+       <th>Waktu</th>
+       <th>Mata Pelajaran</th>
+       <th>Ruangan</th>
+       <th>Pengajar</th>
+       <th>Aksi</th>
+      </tr>
+     </thead>
+     <tbody id="jadwal-tbody">
+      <tr>
+       <td colspan="6" class="empty-state"><p>📅 Arsip jadwal masih kosong. Silakan masukkan data pertama Anda.</p></td>
+      </tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+  <script>
+    let jadwalData = [];
+
+    // Load data dari localStorage saat halaman dimuat
+    function loadData() {
+      const storedData = localStorage.getItem('jadwalPelajaran');
+      if (storedData) {
+        jadwalData = JSON.parse(storedData);
+      }
+      renderJadwalTable();
+      updateLimitWarning();
+    }
+
+    // Simpan data ke localStorage
+    function saveData() {
+      localStorage.setItem('jadwalPelajaran', JSON.stringify(jadwalData));
+    }
+
+    function renderJadwalTable() {
+      const tbody = document.getElementById('jadwal-tbody');
+      
+      if (jadwalData.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="empty-state">
+              <p>📅 Arsip jadwal masih kosong. Silakan masukkan data pertama Anda.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const hariOrder = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const sortedData = [...jadwalData].sort((a, b) => {
+        // Urutkan berdasarkan Hari, lalu berdasarkan Waktu (perlu parsing waktu jika ingin lebih akurat, tapi cukup hari untuk saat ini)
+        const dayIndexA = hariOrder.indexOf(a.hari);
+        const dayIndexB = hariOrder.indexOf(b.hari);
+        if (dayIndexA !== dayIndexB) {
+            return dayIndexA - dayIndexB;
+        }
+        
+        // Asumsi format waktu HH:MM - HH:MM
+        const timeA = a.waktu.split(' ')[0].replace(':', '');
+        const timeB = b.waktu.split(' ')[0].replace(':', '');
+        return timeA.localeCompare(timeB);
+      });
+
+      tbody.innerHTML = sortedData.map(jadwal => `
+        <tr data-id="${jadwal.id}">
+          <td><strong>${jadwal.hari}</strong></td>
+          <td>${jadwal.waktu}</td>
+          <td><strong>${jadwal.mata_pelajaran}</strong></td>
+          <td>${jadwal.ruangan}</td>
+          <td>${jadwal.dosen}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-small btn-delete" onclick="hapusJadwal('${jadwal.id}')">
+                🗑️ Hapus
+              </button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function updateLimitWarning() {
+      const warning = document.getElementById('limit-warning');
+      if (jadwalData.length >= 999) {
+        warning.style.display = 'block';
+      } else {
+        warning.style.display = 'none';
+      }
+    }
+
+    function showSuccessMessage() {
+      const message = document.getElementById('success-message');
+      message.style.display = 'block';
+      setTimeout(() => {
+        message.style.display = 'none';
+      }, 3000);
+    }
+
+    document.getElementById('jadwal-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      
+      if (jadwalData.length >= 999) {
+        return;
+      }
+
+      const submitBtn = document.getElementById('submit-btn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menambahkan...';
+
+      // Simulasi delay untuk loading state
+      setTimeout(() => {
+        const jadwalBaru = {
+          id: Date.now().toString(),
+          hari: document.getElementById('hari').value,
+          waktu: document.getElementById('waktu').value,
+          mata_pelajaran: document.getElementById('mata-pelajaran').value,
+          ruangan: document.getElementById('ruangan').value,
+          dosen: document.getElementById('dosen').value
+        };
+
+        jadwalData.push(jadwalBaru);
+        saveData();
+        renderJadwalTable();
+        updateLimitWarning();
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Tambah Jadwal';
+        
+        document.getElementById('jadwal-form').reset();
+        showSuccessMessage();
+      }, 500);
+    });
+
+    function hapusJadwal(id) {
+      const row = document.querySelector(`tr[data-id="${id}"]`);
+      if (row) {
+        // row.classList.add('loading'); // Tidak perlu kelas loading khusus jika hanya mematikan tombol
+      }
+
+      const buttons = document.querySelectorAll('.btn-delete');
+      buttons.forEach(btn => btn.disabled = true);
+
+      // Simulasi delay untuk loading state
+      setTimeout(() => {
+        jadwalData = jadwalData.filter(jadwal => jadwal.id !== id);
+        saveData();
+        renderJadwalTable();
+        updateLimitWarning();
+
+        buttons.forEach(btn => btn.disabled = false);
+      }, 300);
+    }
+
+    // Load data saat halaman pertama kali dibuka
+    loadData();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a15102c1234fe0b',t:'MTc2MzYxMTQ2NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
